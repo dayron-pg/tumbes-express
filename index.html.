@@ -1,0 +1,269 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#ff6900">
+
+<title>Tumbes Express</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f5f5f5;color:#171717;font-family:Arial,sans-serif}
+
+header{background:#171717;color:white;padding:24px 18px;border-radius:0 0 22px 22px}
+
+.logo{font-size:27px;font-weight:900}
+
+.logo span{color:#ff6900}
+
+header p{color:#ddd;font-size:13px}
+
+input{width:100%;padding:14px;border:0;border-radius:12px;font-size:15px}
+
+main{max-width:750px;margin:auto;padding:18px}
+
+h2{font-size:19px;margin:22px 0 12px}
+
+.banner{background:linear-gradient(120deg,#ff6900,#ff9d36);color:white;padding:20px;border-radius:17px}
+
+.banner strong{font-size:21px}
+
+.banner p{font-size:13px;margin-bottom:0}
+
+.categories{display:flex;gap:8px;overflow:auto}
+
+.chip{border:1px solid #ddd;background:white;border-radius:25px;padding:10px 14px;white-space:nowrap}
+
+.chip.active{background:#ff6900;color:white;border-color:#ff6900}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+
+.store{background:white;border-radius:15px;overflow:hidden}
+
+.photo{height:100px;background:#ffe1ca;display:grid;place-items:center;font-size:42px}
+
+.info{padding:12px}
+
+.info h3{font-size:15px;margin:0 0 5px}
+
+small{color:#777}
+
+.tag{font-size:11px;color:#c45100;background:#fff0e5;padding:5px;border-radius:6px;display:inline-block;margin-top:8px}
+
+button{cursor:pointer}
+
+.add,.checkout{width:100%;border:0;background:#ff6900;color:white;padding:11px;border-radius:9px;font-weight:bold;margin-top:10px}
+
+.cart{position:sticky;bottom:10px;background:#171717;color:white;padding:13px;border-radius:13px;display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+
+.cart button{background:#ff6900;color:white;border:0;border-radius:9px;padding:11px;font-weight:bold}
+
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:end;justify-content:center}
+
+.sheet{background:white;width:100%;max-width:600px;padding:20px;border-radius:20px 20px 0 0;max-height:80vh;overflow:auto}
+
+.line{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;gap:10px}
+
+.close{float:right;border:0;border-radius:50%;padding:9px}
+
+.notice{font-size:11px;color:#777;line-height:1.5}
+
+@media(min-width:600px){.photo{height:130px}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="logo">TUMBES <span>EXPRESS</span></div>
+
+ <p>¡Lo que necesitas, hasta tu puerta!</p>
+
+ <p>📍 Tumbes y alrededores</p>
+
+ <input id="search" placeholder="🔎 Busca comida, tiendas y productos...">
+
+</header>
+
+<main>
+
+ <div class="banner">
+
+  <strong>¡Pide fácil, recibe rápido!</strong>
+
+  <p>Todo lo que necesitas en un solo lugar.</p>
+
+ </div>
+
+ <h2>Categorías</h2>
+
+ <div class="categories">
+
+  <button class="chip active" data-cat="Todos">Todo</button>
+
+  <button class="chip" data-cat="Comida">🍔 Comida</button>
+
+  <button class="chip" data-cat="Minimarket">🛒 Minimarkets</button>
+
+  <button class="chip" data-cat="Farmacia">💊 Farmacias</button>
+
+  <button class="chip" data-cat="Tiendas">🎁 Tiendas</button>
+
+ </div>
+
+ <h2>Negocios destacados</h2>
+
+ <div class="grid" id="stores"></div>
+
+ <div class="cart">
+
+  <div><b id="count">0 productos</b><br><small id="total" style="color:white">S/ 0.00</small></div>
+
+  <button onclick="openCart()">Ver carrito</button>
+
+ </div>
+
+ <p class="notice">Versión de demostración. Los negocios y precios son ejemplos. Todavía no se realizan pedidos ni pagos reales.</p>
+
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+
+ <div class="sheet">
+
+  <button class="close" onclick="closeModal()">✕</button>
+
+  <h2 id="modalTitle">Productos</h2>
+
+  <div id="modalContent"></div>
+
+ </div>
+
+</div>
+
+<script>
+
+const businesses=[
+
+{name:"La Esquina Burger",cat:"Comida",emoji:"🍔",desc:"Hamburguesas y salchipapas",products:[["Hamburguesa clásica",12],["Salchipapa",10],["Combo familiar",28]]},
+
+{name:"Pollos del Norte",cat:"Comida",emoji:"🍗",desc:"Pollo a la brasa",products:[["Cuarto de pollo",16],["Medio pollo",31]]},
+
+{name:"Market Express",cat:"Minimarket",emoji:"🛒",desc:"Bebidas y abarrotes",products:[["Agua",3],["Gaseosa",7],["Galletas",2.5]]},
+
+{name:"Botica Salud",cat:"Farmacia",emoji:"💊",desc:"Cuidado personal",products:[["Jabón",5],["Pasta dental",7],["Alcohol en gel",8]]},
+
+{name:"Detalles Tumbes",cat:"Tiendas",emoji:"🎁",desc:"Regalos y accesorios",products:[["Taza de regalo",18],["Llavero",6]]},
+
+{name:"Frutas del Valle",cat:"Minimarket",emoji:"🍉",desc:"Frutas frescas",products:[["Plátanos",4],["Manzanas",5],["Naranjas",4]]}
+
+];
+
+let category="Todos",cart=[];
+
+const money=n=>"S/ "+n.toFixed(2);
+
+function render(){
+
+ const q=document.getElementById("search").value.toLowerCase();
+
+ const list=businesses.filter(b=>(category==="Todos"||b.cat===category)&&(b.name+" "+b.desc+" "+b.products.map(p=>p[0]).join(" ")).toLowerCase().includes(q));
+
+ document.getElementById("stores").innerHTML=list.map(b=>`
+
+ <article class="store">
+
+  <div class="photo">${b.emoji}</div>
+
+  <div class="info"><h3>${b.name}</h3><small>${b.desc}</small><br><span class="tag">${b.cat}</span>
+
+  <button class="add" onclick="showProducts('${b.name}')">Ver productos</button></div>
+
+ </article>`).join("")||"<p>No encontramos negocios.</p>";
+
+ document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.cat===category));
+
+ updateCart();
+
+}
+
+function showProducts(name){
+
+ const b=businesses.find(x=>x.name===name);
+
+ document.getElementById("modalTitle").textContent=b.name;
+
+ document.getElementById("modalContent").innerHTML=b.products.map((p,i)=>`
+
+ <div class="line"><span>${p[0]}<br><small>${money(p[1])}</small></span>
+
+ <button class="add" style="width:auto;margin:0" onclick="add('${name}',${i})">Agregar</button></div>`).join("");
+
+ document.getElementById("modal").style.display="flex";
+
+}
+
+function add(name,i){
+
+ const b=businesses.find(x=>x.name===name),p=b.products[i];
+
+ cart.push({name:p[0],price:p[1],store:name});
+
+ closeModal();updateCart();
+
+}
+
+function updateCart(){
+
+ const sum=cart.reduce((a,x)=>a+x.price,0);
+
+ document.getElementById("count").textContent=cart.length+" productos";
+
+ document.getElementById("total").textContent=money(sum);
+
+}
+
+function openCart(){
+
+ document.getElementById("modalTitle").textContent="Tu carrito";
+
+ document.getElementById("modalContent").innerHTML=cart.length?
+
+ cart.map((x,i)=>`<div class="line"><span>${x.name}<br><small>${x.store}</small></span><span>${money(x.price)} <button onclick="removeItem(${i})">✕</button></span></div>`).join("")
+
+ :"<p>Tu carrito está vacío.</p>";
+
+ document.getElementById("modalContent").innerHTML+=`<h3>Subtotal: ${money(cart.reduce((a,x)=>a+x.price,0))}</h3><button class="checkout" onclick="alert('¡Gracias por probar Tumbes Express! Los pedidos reales estarán disponibles en una próxima versión.')">Continuar</button>`;
+
+ document.getElementById("modal").style.display="flex";
+
+}
+
+function removeItem(i){cart.splice(i,1);openCart();updateCart()}
+
+function closeModal(){document.getElementById("modal").style.display="none"}
+
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});
+
+document.getElementById("search").addEventListener("input",render);
+
+render();
+
+</script>
+
+</body>
+
+</html>
